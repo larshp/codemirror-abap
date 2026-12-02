@@ -99,7 +99,7 @@ export const abapMode = (): AbapMode => {
       } else if (char === "/" && peek === "/") {
         // Double slash comments in CDS views
         stream.skipToEnd();
-        return constants_1.COMMENT;
+        return COMMENT;
       } else if (isOperator(stream)) {
         return OPERATOR;
       } else if (char === "'") {

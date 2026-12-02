@@ -96,6 +96,10 @@ export const abapMode = (): AbapMode => {
       if ((char === '*' && stream.column() === 0) || char === '"') {
         stream.skipToEnd();
         return COMMENT;
+      } else if (char === "/" && peek === "/") {
+        // Double slash comments in CDS views
+        stream.skipToEnd();
+        return constants_1.COMMENT;
       } else if (isOperator(stream)) {
         return OPERATOR;
       } else if (char === "'") {

@@ -58,7 +58,7 @@ export const abapMode = (): AbapMode => {
 
   const isKeyword = (stream: CodeMirror.StringStream): boolean => {
     const checkKeyword: CheckMatchCallback = (input: string) =>
-      keywords.propertyIsEnumerable(input);
+      Object.prototype.propertyIsEnumerable.call(keywords, input);
     const KEYWORD_SEPARATORS = '(.,:; ';
 
     return checkMatch(stream, KEYWORD_SEPARATORS, checkKeyword);
@@ -72,7 +72,7 @@ export const abapMode = (): AbapMode => {
   };
 
   return {
-    token: (stream: CodeMirror.StringStream, state: any) => {
+    token: (stream: CodeMirror.StringStream, state: { mode?: boolean }) => {
       if (stream.eatSpace()) {
         return null;
       }
@@ -136,6 +136,7 @@ export const abapMode = (): AbapMode => {
   };
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Support CodeMirror with or without the modeInfo addon.
 export const initAbapMode = (codemirror: any): void => {
   codemirror.defineMode('abap', abapMode);
   codemirror.defineMIME('text/abap', 'abap');
@@ -167,15 +168,15 @@ export const initAbapMode = (codemirror: any): void => {
   } else if (typeof exports === 'object' && typeof module === 'object')
     // CommonJS
     try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- CommonJS fallback for the UMD wrapper.
       mod(require('../../codemirror/lib/codemirror'));
-    } catch (err) {
-      // tslint:disable-next-line:no-console
+    } catch {
       console.log('CodeMirror module not found.');
     }
-  // @ts-ignore
+  // @ts-expect-error The optional AMD loader is supplied by the host.
   else if (typeof define === 'function' && define.amd)
     // AMD
-    // @ts-ignore
+    // @ts-expect-error The optional AMD loader is supplied by the host.
     define(['../../codemirror/lib/codemirror'], mod);
   else mod(CodeMirror);
-})((instance: any) => exports.initAbapMode(instance));
+})((instance: typeof CodeMirror) => exports.initAbapMode(instance));
